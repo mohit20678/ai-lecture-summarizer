@@ -5,7 +5,7 @@ const jwt = require("jsonwebtoken");
 const passport = require("passport");
 
 // Configure JWT
-const { JWT_SECRET } = require("../config/jwt");
+const { getSecret } = require("../config/jwt");
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
 
 // Google OAuth20 setup - only if credentials are provided
@@ -80,7 +80,7 @@ if (passportGoogleInitialized) {
         // Generate JWT for the user
         const token = jwt.sign(
           { userId: req.user._id, email: req.user.email },
-          JWT_SECRET,
+          getSecret(),
           { expiresIn: JWT_EXPIRES_IN }
         );
 
@@ -109,7 +109,7 @@ router.get("/verify", async (req, res) => {
       return res.status(401).json({ error: "No token provided" });
     }
 
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, getSecret());
     const User = require("../models/User");
     const user = await User.findById(decoded.userId).select(
       "-password -driveRefreshToken"

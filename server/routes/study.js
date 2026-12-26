@@ -1,27 +1,14 @@
 const express = require("express");
 const mongoose = require("mongoose");
-const { OpenAI } = require("openai");
 const Note = require("../models/Note");
 const { describeAiError } = require("../services/aiError");
+const { askAI } = require("../services/ai");
 const { authenticateToken } = require("../middleware/auth");
 
 const router = express.Router();
 
 // Use auth middleware for all routes
 router.use(authenticateToken);
-
-function rateMessage(err) {
-  const m = String((err && err.message) || "");
-  const kind = (m.match(/on ([a-z ]+\((?:TPM|RPM|RPD|TPD)\))/i) || [])[1];
-  const wait = (m.match(/try again in ([0-9a-z.]+)/i) || [])[1];
-  return "OpenAI rate limit reached" + (kind ? " (" + kind + ")" : "") + (wait ? ". Try again in " + wait + "." : ". Please wait a few minutes and try again.");
-}
-
-function client() {
-  const k = process.env.OPENAI_API_KEY;
-  if (!k || k === "your_key_here") throw new Error("OPENAI_API_KEY is missing in server/.env");
-  return new OpenAI({ apiKey: k, maxRetries: 0, timeout: 180000 });
-}
 
 function context(n) {
   const parts = [`Title: ${n.title || n.filename}`, `Summary: ${n.summary || ""}`];
@@ -33,14 +20,7 @@ function context(n) {
   return parts.join("\n\n").slice(0, 24000);
 }
 
-async function ask(instructions, input) {
-  const r = await client().responses.create({
-    model: process.env.SUMMARY_MODEL || "gpt-6-luna",
-    instructions,
-    input,
-  });
-  return r.output_text;
-}
+const ask = askAI;
 
 function parse(raw) {
   const c = String(raw || "").replace(/```json|```/g, "").trim();

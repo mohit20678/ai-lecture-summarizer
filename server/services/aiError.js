@@ -36,7 +36,7 @@ function describeAiError(err) {
         code: "quota",
         retryAfter,
         message:
-          "Your OpenAI quota is used up." +
+          "The AI provider's quota is used up." +
           (retryAfter ? " Try again in " + humanWait(retryAfter) + "." : " Please wait and try again.") +
           " Your file is still selected — press 'Try again' when ready.",
       };
@@ -46,7 +46,7 @@ function describeAiError(err) {
       code: "rate",
       retryAfter,
       message:
-        "OpenAI is limiting requests right now." +
+        "The AI provider is limiting requests right now." +
         (retryAfter ? " Try again in " + humanWait(retryAfter) + "." : " Please wait a minute and try again."),
     };
   }
@@ -55,7 +55,7 @@ function describeAiError(err) {
     return {
       status: 502,
       code: "auth",
-      message: "OpenAI rejected the API key. Check OPENAI_API_KEY in server/.env and restart the server.",
+      message: "The AI provider rejected the API key. Check GROQ_API_KEY or OPENAI_API_KEY in server/.env and restart the server.",
     };
   }
 

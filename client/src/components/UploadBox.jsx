@@ -19,8 +19,8 @@ function formatWait(total) {
 }
 
 function errorTitle(code) {
-  if (code === "quota") return "OpenAI quota is used up";
-  if (code === "rate") return "OpenAI is busy right now";
+  if (code === "quota") return "AI quota is used up";
+  if (code === "rate") return "The AI is busy right now";
   if (code === "auth") return "API key problem";
   if (code === "model") return "AI model not available";
   if (code === "network") return "Connection problem";

@@ -40,9 +40,14 @@ In Vercel → **Project → Settings → Environment Variables**, add for Produc
 | --- | --- |
 | `MONGO_URI` | Your working `mongodb+srv://...` string |
 | `JWT_SECRET` | A long random secret (e.g. generated with `openssl rand -hex 32`) |
-| `OPENAI_API_KEY` | Your OpenAI key (`sk-...`) |
+| `OPENAI_API_KEY` | Your OpenAI key (`sk-...`) — used only when no Groq key is set |
 | `TRANSCRIBE_MODEL` | `gpt-transcribe` (or your working model) |
 | `SUMMARY_MODEL` | `gpt-6-luna` (or your working model) |
+| `GROQ_API_KEY` | **Recommended free option** from `console.groq.com` (`gsk_...`) — automatically switches the app to Groq |
+| `AI_PROVIDER` | Optional: `groq` or `openai` to force a provider (`groq` is auto when the key exists) |
+| `GROQ_MODEL` | Optional: defaults to `llama-3.1-8b-instant` |
+| `GROQ_TRANSCRIBE_MODEL` | Optional: defaults to `whisper-large-v3-turbo` |
+| `GROQ_VISION_MODEL` | Optional: defaults to `meta-llama/llama-4-scout-17b-16e-instruct` |
 | `GOOGLE_CLIENT_ID` | Optional, only for Google login |
 | `GOOGLE_CLIENT_SECRET` | Optional, only for Google login |
 | `GOOGLE_CALLBACK_URL` | Optional: `https://your-domain.vercel.app/api/google/callback` |

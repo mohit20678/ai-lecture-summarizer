@@ -1,5 +1,7 @@
 const fs = require("fs");
+const path = require("path");
 const { OpenAI } = require("openai");
+const { Groq } = require("groq-sdk");
 const { retryWithBackoff } = require("./aiError");
 
 const SCHEMA = `{"title":"short title","summary":"overview in 3 to 4 sentences","topics":[{"heading":"topic name","explanation":"clear, detailed explanation in 2 to 4 short paragraphs separated by \\n\\n","keyPoints":["3 to 6 short points"],"example":"one example from the text, or an empty string","visual":{"type":"none"}}],"glossary":[{"term":"term","meaning":"short meaning"}],"formulas":[{"name":"short name","expression":"the formula exactly as written in the text","meaning":"what it means, with each symbol explained"}],"importantTopics":[{"topic":"topic name","why":"why it seems important, for example repeated or stressed in the text"}],"keyPoints":["5 to 8 overall key points"],"revisionQuestions":["4 to 6 self-test questions"]}`;
@@ -39,12 +41,58 @@ function buildPrompt(opts) {
   return p;
 }
 
+// Groq is used automatically when GROQ_API_KEY is set; otherwise OpenAI is used.
+function getProvider() {
+  const override = String(process.env.AI_PROVIDER || "").toLowerCase();
+  const hasGroq = Boolean(process.env.GROQ_API_KEY && process.env.GROQ_API_KEY !== "your_key_here");
+  if (override === "groq") return "groq";
+  if (override === "openai") return "openai";
+  return hasGroq ? "groq" : "openai";
+}
+
 function getClient() {
+  if (getProvider() === "groq") {
+    const key = process.env.GROQ_API_KEY;
+    if (!key || key === "your_key_here") {
+      throw new Error("GROQ_API_KEY is missing in server/.env");
+    }
+    return new Groq({ apiKey: key, timeout: 180000, maxRetries: 0 });
+  }
   const key = process.env.OPENAI_API_KEY;
   if (!key || key === "your_key_here") {
     throw new Error("OPENAI_API_KEY is missing in server/.env");
   }
-  return new OpenAI({ apiKey: key, maxRetries: 0, timeout: 180000 });
+  return new OpenAI({ apiKey: key, timeout: 180000, maxRetries: 0 });
+}
+
+// One text-in / text-out helper used by summaries, flashcards, quiz and chat.
+async function askAI(instructions, input) {
+  const client = getClient();
+  const response = await retryWithBackoff(
+    async () => {
+      if (getProvider() === "groq") {
+        return await client.chat.completions.create({
+          model: process.env.GROQ_MODEL || "llama-3.1-8b-instant",
+          messages: [
+            { role: "system", content: instructions },
+            { role: "user", content: input },
+          ],
+          temperature: 0.4,
+          max_tokens: 4000,
+        });
+      }
+      return await client.responses.create({
+        model: process.env.SUMMARY_MODEL || "gpt-6-luna",
+        instructions,
+        input,
+      });
+    },
+    3,
+    2000
+  );
+  return getProvider() === "groq"
+    ? response.choices?.[0]?.message?.content || ""
+    : response.output_text || "";
 }
 
 async function transcribeAudio(input) {
@@ -53,11 +101,64 @@ async function transcribeAudio(input) {
   const file = Buffer.isBuffer(input)
     ? new File([input], "lecture-audio.webm")
     : fs.createReadStream(input);
+
+  if (getProvider() === "groq") {
+    const result = await client.audio.transcriptions.create({
+      file,
+      model: process.env.GROQ_TRANSCRIBE_MODEL || "whisper-large-v3-turbo",
+      response_format: "text",
+    });
+    return typeof result === "string" ? result : result.text;
+  }
+
   const result = await client.audio.transcriptions.create({
     file,
     model: process.env.TRANSCRIBE_MODEL || "gpt-transcribe",
   });
   return result.text;
+}
+
+async function extractImageText(buffer, originalname) {
+  const ext = String(path.extname(originalname || "").toLowerCase());
+  const mimeType = ext === ".jpg" ? "jpeg" : ext.replace(".", "") || "png";
+  const base64 = buffer.toString("base64");
+  const imageUrl = `data:image/${mimeType};base64,${base64}`;
+
+  const instructions =
+    "You are a study assistant. Extract all readable text from the image. Return the text as a single block. Do not summarize, do not add analysis. If you see formulas or equations, write them out exactly as they appear.";
+
+  if (getProvider() === "groq") {
+    const client = getClient();
+    const response = await client.chat.completions.create({
+      model: process.env.GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct",
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: "Extract all text from this image. Return only the text content." },
+            { type: "image_url", image_url: { url: imageUrl } },
+          ],
+        },
+      ],
+    });
+    return response.choices?.[0]?.message?.content || "";
+  }
+
+  const client = getClient();
+  const response = await client.responses.create({
+    model: process.env.SUMMARY_MODEL || "gpt-6-luna",
+    input: [
+      {
+        role: "user",
+        content: [
+          { type: "input_text", text: "Extract all text from this image. Return only the text content, do not invent or summarize. If there are formulas, write them out exactly." },
+          { type: "input_image", image_url: imageUrl },
+        ],
+      },
+    ],
+    instructions,
+  });
+  return response.output_text || "";
 }
 
 function repairJson(text) {
@@ -112,23 +213,9 @@ function parseNotes(raw) {
 }
 
 async function summarizeText(text, opts) {
-  const client = getClient();
   const instructions = buildPrompt(opts);
-
-  // Auto-retry on rate limits (up to 3 attempts with backoff)
-  const response = await retryWithBackoff(
-    async () => {
-      return await client.responses.create({
-        model: process.env.SUMMARY_MODEL || "gpt-6-luna",
-        instructions,
-        input: text.slice(0, 30000),
-      });
-    },
-    3,
-    2000
-  );
-
-  const notes = parseNotes(response.output_text);
+  const raw = await askAI(instructions, text.slice(0, 30000));
+  const notes = parseNotes(raw);
   if (notes && notes.title) {
     for (const k of ["topics", "glossary", "formulas", "importantTopics", "keyPoints", "revisionQuestions"]) {
       if (!Array.isArray(notes[k])) notes[k] = [];
@@ -138,4 +225,4 @@ async function summarizeText(text, opts) {
   throw new Error("The AI returned an unreadable answer. Please try again.");
 }
 
-module.exports = { transcribeAudio, summarizeText };
+module.exports = { transcribeAudio, summarizeText, askAI, extractImageText, getProvider };

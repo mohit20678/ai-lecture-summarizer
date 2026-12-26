@@ -1,11 +1,9 @@
 const express = require("express");
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs");
 const mongoose = require("mongoose");
 const { PDFParse } = require("pdf-parse");
-const { OpenAI } = require("openai");
-const { transcribeAudio, summarizeText } = require("../services/ai");
+const { transcribeAudio, summarizeText, extractImageText } = require("../services/ai");
 const { describeAiError } = require("../services/aiError");
 const Note = require("../models/Note");
 const { authenticateToken } = require("../middleware/auth");
@@ -24,33 +22,6 @@ const upload = multer({
     else cb(new Error("Only pdf, mp3, wav, m4a, webm, mp4, jpg, jpeg, png and webp files are allowed"));
   },
 });
-
-/** Extract text from an image buffer using OpenAI's vision (responses API) */
-async function extractImageText(buffer, originalname) {
-  const client = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    maxRetries: 0,
-    timeout: 180000,
-  });
-  const ext = path.extname(originalname).toLowerCase();
-  const mimeType = ext === ".jpg" ? "jpeg" : ext.replace(".", "");
-  const base64 = buffer.toString("base64");
-  const response = await client.responses.create({
-    model: process.env.SUMMARY_MODEL || "gpt-6-luna",
-    input: [
-      {
-        role: "user",
-        content: [
-          { type: "input_text", text: "Extract all text from this image. Return only the text content, do not invent or summarize. If there are formulas, write them out exactly." },
-          { type: "input_image", image_url: `data:image/${mimeType};base64,${base64}` },
-        ],
-      },
-    ],
-    instructions:
-      "You are a study assistant. Extract all readable text from the image. Return the text as a single block. Do not summarize, do not add analysis. If you see formulas or equations, write them out exactly as they appear.",
-  });
-  return response.output_text || "";
-}
 
 /** Extract text from a PDF buffer */
 async function extractPdfText(buffer) {

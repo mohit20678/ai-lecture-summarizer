@@ -29,9 +29,8 @@ git push origin main
 ## Step 3: Import into Vercel
 1. Go to **vercel.com** and sign in with GitHub
 2. **Add New → Project** → import `mohit20678/ai-lecture-summarizer`
-3. **Root Directory**: set it to the folder that contains `client`, `server`, `vercel.json` and `api` — in this local path that is:
-   `server/ai-lecture-summarizer/ai-lecture-summarizer`
-4. Click **Deploy** (it will fail once without env vars — that is normal)
+3. **Root Directory**: leave it as the default (repo root `/`) — the GitHub repo root already contains `client`, `server`, `api` and `vercel.json`. Do **not** change it.
+4. Before deploying, add the Environment Variables below (Step 4), then click **Deploy**.
 
 ## Step 4: Add Environment Variables
 In Vercel → **Project → Settings → Environment Variables**, add for Production (and Preview):

@@ -45,9 +45,9 @@ In Vercel → **Project → Settings → Environment Variables**, add for Produc
 | `SUMMARY_MODEL` | `gpt-6-luna` (or your working model) |
 | `GROQ_API_KEY` | **Recommended free option** from `console.groq.com` (`gsk_...`) — automatically switches the app to Groq |
 | `AI_PROVIDER` | Optional: `groq` or `openai` to force a provider (`groq` is auto when the key exists) |
-| `GROQ_MODEL` | Optional: defaults to `llama-3.1-8b-instant` |
+| `GROQ_MODEL` | Optional: defaults to `qwen/qwen3.8-27b` |
 | `GROQ_TRANSCRIBE_MODEL` | Optional: defaults to `whisper-large-v3-turbo` |
-| `GROQ_VISION_MODEL` | Optional: defaults to `meta-llama/llama-4-scout-17b-16e-instruct` |
+| `GROQ_VISION_MODEL` | Optional: only if your Groq account includes a vision model; otherwise images use OpenAI vision |
 | `GOOGLE_CLIENT_ID` | Optional, only for Google login |
 | `GOOGLE_CLIENT_SECRET` | Optional, only for Google login |
 | `GOOGLE_CALLBACK_URL` | Optional: `https://your-domain.vercel.app/api/google/callback` |

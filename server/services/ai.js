@@ -72,7 +72,7 @@ async function askAI(instructions, input) {
     async () => {
       if (getProvider() === "groq") {
         return await client.chat.completions.create({
-          model: process.env.GROQ_MODEL || "llama-3.1-8b-instant",
+          model: process.env.GROQ_MODEL || "qwen/qwen3.8-27b",
           messages: [
             { role: "system", content: instructions },
             { role: "user", content: input },
@@ -127,10 +127,11 @@ async function extractImageText(buffer, originalname) {
   const instructions =
     "You are a study assistant. Extract all readable text from the image. Return the text as a single block. Do not summarize, do not add analysis. If you see formulas or equations, write them out exactly as they appear.";
 
-  if (getProvider() === "groq") {
+  // Groq accounts may not include a vision model; use it only when configured.
+  if (getProvider() === "groq" && process.env.GROQ_VISION_MODEL) {
     const client = getClient();
     const response = await client.chat.completions.create({
-      model: process.env.GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct",
+      model: process.env.GROQ_VISION_MODEL,
       messages: [
         {
           role: "user",
@@ -144,7 +145,10 @@ async function extractImageText(buffer, originalname) {
     return response.choices?.[0]?.message?.content || "";
   }
 
-  const client = getClient();
+  if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === "your_key_here") {
+    throw new Error("Image reading needs a vision model. Set GROQ_VISION_MODEL or OPENAI_API_KEY in server/.env.");
+  }
+  const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 0, timeout: 180000 });
   const response = await client.responses.create({
     model: process.env.SUMMARY_MODEL || "gpt-6-luna",
     input: [

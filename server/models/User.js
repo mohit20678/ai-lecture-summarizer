@@ -61,9 +61,6 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Index for faster email lookups
-userSchema.index({ email: 1 });
-
 // Method to compare password
 userSchema.methods.comparePassword = async function (candidatePassword) {
   const user = this;

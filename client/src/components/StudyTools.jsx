@@ -63,12 +63,12 @@ function Flashcards({ id, saved }) {
   return (
     <div className="st-cards">
       <p className="st-meta">
-        Card {i + 1} of {cards.length} · Known {known} · Needs revision {need}
+        Card {i + 1} of {cards.length}, {known} known, {need} to revise
       </p>
-      <div className={`st-card ${flip ? "flip" : ""}`} onClick={() => setFlip(!flip)}>
+      <button type="button" className={`st-card ${flip ? "flip" : ""}`} onClick={() => setFlip(!flip)}>
         <small>{flip ? "Answer" : "Question (click to flip)"}</small>
         <p>{flip ? cards[i].a : cards[i].q}</p>
-      </div>
+      </button>
       <div className="st-row">
         <button className="st-btn ghost" onClick={() => go(i - 1)}>Previous</button>
         <button className="st-btn bad" onClick={() => mark(false)}>Needs revision</button>

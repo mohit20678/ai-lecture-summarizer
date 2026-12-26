@@ -49,7 +49,7 @@ export default function Revise({ note }) {
             <button className="st-btn ghost" onClick={reset}>Reset progress</button>
           </div>
           <div className="rv-bar">
-            <div style={{ width: pct + "%" }} />
+            <div style={{ transform: `scaleX(${pct / 100})` }} />
           </div>
           {topics.map((t, i) => (
             <div className={`rv-topic ${done[i] ? "done" : ""}`} key={i}>

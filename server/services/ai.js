@@ -47,10 +47,14 @@ function getClient() {
   return new OpenAI({ apiKey: key, maxRetries: 0, timeout: 180000 });
 }
 
-async function transcribeAudio(filePath) {
+async function transcribeAudio(input) {
   const client = getClient();
+  // Accept a Buffer (Vercel memory upload) or a local file path.
+  const file = Buffer.isBuffer(input)
+    ? new File([input], "lecture-audio.webm")
+    : fs.createReadStream(input);
   const result = await client.audio.transcriptions.create({
-    file: fs.createReadStream(filePath),
+    file,
     model: process.env.TRANSCRIBE_MODEL || "gpt-transcribe",
   });
   return result.text;

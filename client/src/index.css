@@ -1,6 +1,90 @@
-:root { color-scheme: dark; }
+/* Hallmark · shape: app screen · genre: editorial · theme: editorial-dark/ink · nav: collapsible left index · signature: terracotta margin rule and serif numerals · states: idle, loading, done, error · v2.0.0 */
+/* Critique: user chose editorial dark; graphite and amber replaced by near-black, cream ink, Instrument Serif display and terracotta accent */
+:root {
+  color-scheme: dark;
+
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", Consolas, "Courier New", monospace;
+
+  --paper-0: #0b0c0d;
+  --paper-1: #101113;
+  --paper-2: #141517;
+  --paper-3: #1c1e21;
+  --ink: #f2efe6;
+  --ink-2: #d8d4c9;
+  --muted: #92948f;
+  --rule: #2a2c30;
+  --rule-2: #3d4045;
+
+  --accent: #e8723f;
+  --accent-hover: #f28a5a;
+  --accent-ink: #160b05;
+  --accent-soft: rgba(232, 114, 63, .12);
+  --sand: #e6c88c;
+  --sand-soft: rgba(230, 200, 140, .10);
+  --ok: #7fb98f;
+  --ok-soft: rgba(127, 185, 143, .10);
+  --bad: #d97066;
+  --bad-soft: rgba(217, 112, 102, .12);
+  --warn: #e6c88c;
+  --warn-soft: rgba(230, 200, 140, .10);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius-control: 3px;
+  --radius-card: 4px;
+  --radius-inner: 2px;
+  --hair: 1px;
+  --dur-short: 160ms;
+  --dur-mid: 240ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  --branch-1: #e8723f;
+  --branch-2: #e6c88c;
+  --branch-3: #7fb98f;
+  --branch-4: #9aaed6;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0d1117; color: #e6edf3; line-height: 1.6; }
+html { overflow-x: clip; }
+body {
+  margin: 0;
+  overflow-x: clip;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  background: var(--paper-0);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+button:active:not(:disabled) { transform: translateY(1px); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--accent-soft); color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

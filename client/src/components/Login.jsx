@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./Login.css";
 
-const API = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/$/, "");
+const API = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export default function Login({ onAuthSuccess }) {
   const [email, setEmail] = useState("");

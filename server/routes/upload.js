@@ -12,18 +12,11 @@ const { authenticateToken } = require("../middleware/auth");
 
 const router = express.Router();
 
-const storage = multer.diskStorage({
-  destination: path.join(__dirname, "..", "uploads"),
-  filename: (req, file, cb) => {
-    const safeName = file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, "_");
-    cb(null, `${Date.now()}-${safeName}`);
-  },
-});
-
+// In-memory upload keeps Vercel serverless functions working (read-only disk).
 const allowed = [".mp3", ".wav", ".m4a", ".webm", ".mp4", ".pdf", ".jpg", ".jpeg", ".png", ".webp"];
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 25 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
@@ -32,16 +25,16 @@ const upload = multer({
   },
 });
 
-/** Extract text from an image file using OpenAI's vision (responses API) */
-async function extractImageText(filePath) {
+/** Extract text from an image buffer using OpenAI's vision (responses API) */
+async function extractImageText(buffer, originalname) {
   const client = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
     maxRetries: 0,
     timeout: 180000,
   });
-  const ext = path.extname(filePath).toLowerCase();
-  const mimeType = ext === ".jpg" ? "jpeg" : ext;
-  const base64 = fs.readFileSync(filePath, { encoding: "base64" });
+  const ext = path.extname(originalname).toLowerCase();
+  const mimeType = ext === ".jpg" ? "jpeg" : ext.replace(".", "");
+  const base64 = buffer.toString("base64");
   const response = await client.responses.create({
     model: process.env.SUMMARY_MODEL || "gpt-6-luna",
     input: [
@@ -59,9 +52,9 @@ async function extractImageText(filePath) {
   return response.output_text || "";
 }
 
-/** Extract text from a PDF file */
-async function extractPdfText(filePath) {
-  const bytes = new Uint8Array(fs.readFileSync(filePath));
+/** Extract text from a PDF buffer */
+async function extractPdfText(buffer) {
+  const bytes = new Uint8Array(buffer);
   const parser = new PDFParse({ data: bytes });
   try {
     const result = await parser.getText();
@@ -98,7 +91,7 @@ router.post(
       if (ext === ".pdf") {
         let pdf;
         try {
-          pdf = await extractPdfText(req.file.path);
+          pdf = await extractPdfText(req.file.buffer);
         } catch (err) {
           console.error("PDF read error:", err.message);
           return res.status(422).json({
@@ -114,7 +107,7 @@ router.post(
         }
       } else if (ext === ".jpg" || ext === ".jpeg" || ext === ".png" || ext === ".webp") {
         try {
-          text = await extractImageText(req.file.path);
+          text = await extractImageText(req.file.buffer, req.file.originalname);
           pages = 1;
           if (!text || text.trim().length < 10) {
             return res.status(422).json({ error: "No readable text was found in this image." });
@@ -124,7 +117,7 @@ router.post(
           return res.status(422).json({ error: "This image could not be read. It may be blurred, very small, or not a real image." });
         }
       } else {
-        text = await transcribeAudio(req.file.path);
+        text = await transcribeAudio(req.file.buffer);
         if (!text || text.trim().length < 20) {
           return res.status(422).json({ error: "No clear speech was found in this audio." });
         }
@@ -184,8 +177,6 @@ router.post(
             ? "Could not process the file"
             : err.message || "Could not process the file",
       });
-    } finally {
-      fs.unlink(req.file.path, () => {});
     }
   }
 );

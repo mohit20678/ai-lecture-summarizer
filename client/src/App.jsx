@@ -8,7 +8,8 @@ import "./App.css";
 import "./print.css";
 
 // API base path - override with VITE_API_URL if needed
-const API = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/$/, "");
+// Same-origin by default: Vite proxies /api locally, Vercel rewrites /api in production.
+const API = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -245,12 +246,9 @@ export default function App() {
 
       {/* Main application area - shown when logged in */}
       <div id="app-root" style={{ display: user ? "block" : "none" }}>
-        <header style={{ padding: "1rem 2rem", background: "#0d1117", borderBottom: "1px solid #30363d" }}>
-          <h1 style={{ margin: 0, fontSize: "1.5rem" }}>AI Lecture Summarizer</h1>
-          <button
-            style={{ marginLeft: "auto", background: "none", border: "1px solid #30363d", color: "#e6edf3", padding: "0.5rem 1rem", borderRadius: "6px", cursor: "pointer" }}
-            onClick={handleLogout}
-          >
+        <header className="app-header">
+          <h1>AI Lecture Summarizer</h1>
+          <button className="logout-btn" onClick={handleLogout}>
             Logout
           </button>
         </header>
@@ -274,12 +272,16 @@ export default function App() {
           </div>
           <div className="main">
             <div className="topbar">
-              <button onClick={() => setCollapsed((c) => !c)} aria-label="Toggle sidebar">☰</button>
+              <button onClick={() => setCollapsed((c) => !c)} aria-label="Toggle sidebar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              </button>
             </div>
             <div className="content">
               <header>
-                <h1>AI Lecture Summarizer</h1>
-                <p>Upload lecture audio or PDF notes and get a summary, key points and revision questions.</p>
+                <h1>Upload a lecture</h1>
+                <p>Turn PDF notes, audio or images into structured notes, key points and revision questions.</p>
               </header>
               <UploadBox
                 onUpload={handleUpload}

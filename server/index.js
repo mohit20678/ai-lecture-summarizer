@@ -1,167 +1,35 @@
 const path = require("path");
-
-// Always load server/.env, no matter which folder the server was started from.
 require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 
-const express = require("express");
-const cors = require("cors");
 const mongoose = require("mongoose");
+const app = require("./app");
+const { connectDB } = require("./middleware/db");
 
-// Configure Passport for authentication
-const passport = require("passport");
-require("./config/passportConfig");
-
-const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
-app.use(cors());
-app.use(express.json({ limit: "1mb" }));
+connectDB();
 
-// Initialize Passport
-app.use(passport.initialize());
-
-// Health check endpoint
-app.get("/", (req, res) => {
-  const dbState = mongoose.connection.readyState;
-  const states = ["disconnected", "connected", "connecting", "disconnecting"];
-  res.json({
-    status: "ok",
-    message: "Lecture Summarizer API is running",
-    db: states[dbState] || "unknown",
-    timestamp: new Date().toISOString(),
-  });
-});
-
-// API Routes
-app.use("/api/health", require("./routes/health"));
-app.use("/api/upload", require("./routes/upload"));
-app.use("/api/notes", require("./routes/notes"));
-app.use("/api/study", require("./routes/study"));
-
-// Auth routes
-app.use("/api/auth", require("./routes/auth"));
-app.use("/api/google", require("./routes/google-auth"));
-
-// Token verification
-app.get("/api/verify-token", async (req, res) => {
-  try {
-    const token = req.headers.authorization?.replace("Bearer ", "");
-
-    if (!token) {
-      return res.status(401).json({ error: "No token provided" });
-    }
-
-    const jwt = require("jsonwebtoken");
-    const decoded = jwt.verify(token, require("./config/jwt").JWT_SECRET);
-
-    const User = require("./models/User");
-    const user = await User.findById(decoded.userId).select(
-      "-password -driveRefreshToken"
-    );
-
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    res.json({
-      success: true,
-      user,
-      valid: true,
-    });
-  } catch (error) {
-    console.error("Token verification error:", error);
-    res.status(401).json({ error: "Invalid or expired token" });
-  }
-});
-
-// Error handling middleware
-app.use((err, req, res, next) => {
-  if (err && err.code === "LIMIT_FILE_SIZE") {
-    return res.status(413).json({ error: "That file is over 25 MB. Please choose a smaller one." });
-  }
-  res.status(500).json({ error: err.message || "Internal server error" });
-});
-
-// Database connection with automatic retry (handles IP whitelist expiration)
-const uri = process.env.MONGO_URI;
-
-let dbConnected = false;
-
-function connectMongo() {
-  if (!uri || uri.includes("your_mongodb_link_here")) {
-    console.warn(
-      "[db] WARNING: MONGO_URI is missing in server/.env — lecture history will not load or save. " +
-      "Set MONGO_URI in server/.env to use the full database features."
-    );
-    return;
-  }
-
-  mongoose
-    .connect(uri, {
-      serverSelectionTimeoutMS: 10000,
-      socketTimeoutMS: 45000,
-      connectTimeoutMS: 10000,
-      maxPoolSize: 10,
-    })
-    .then(() => {
-      console.log("[db] MongoDB connected — lecture history is available");
-      dbConnected = true;
-    })
-    .catch((err) => {
-      console.error("[db] MongoDB connection failed:", err.message);
-      // Retry after 10 seconds if connection fails (e.g., IP whitelist expired)
-      setTimeout(connectMongo, 10000);
-    });
-}
-
-// Connection event listeners
 mongoose.connection.on("disconnected", () => {
-  console.warn("[db] MongoDB disconnected — attempting reconnect...");
-  dbConnected = false;
-  setTimeout(connectMongo, 5000);
+  console.warn("[db] MongoDB disconnected — reconnecting on next request");
 });
-
 mongoose.connection.on("reconnected", () => {
-  console.log("[db] MongoDB reconnected — history features restored");
-  dbConnected = true;
+  console.log("[db] MongoDB reconnected");
 });
-
 mongoose.connection.on("error", (err) => {
   console.error("[db] MongoDB error:", err.message);
 });
 
-// Initial connection attempt
-connectMongo();
-
-// Start server
 const server = app.listen(PORT, () => {
   console.log(`[api] Server running on http://localhost:${PORT}`);
-  console.log(`[api] API endpoints:`);
-  console.log(`   GET  /              - API status`);
-  console.log(`   GET /api/health    - Detailed health check`);
-  console.log(`   POST /api/auth/register  - Register account`);
-  console.log(`   POST /api/auth/login     - Login`);
-  console.log(`   GET  /api/auth/me        - Get user profile (requires auth)`);
-  console.log(`   GET  /api/google       - Google OAuth login`);
-  console.log(`   GET  /api/google/callback - Google OAuth callback`);
+  console.log("[api] GET /api/health for status");
 });
 
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE") {
-    console.error(
-      `[api] Port ${PORT} is already in use. Close the other server window and start again.`
-    );
+    console.error(`[api] Port ${PORT} is already in use. Close the other server window.`);
     process.exit(1);
   }
   throw err;
 });
 
-process.on("unhandledRejection", (err) => {
-  console.error("Unhandled rejection:", err);
-});
-
-process.on("uncaughtException", (err) => {
-  console.error("Uncaught exception:", err);
-  process.exit(1);
-});
+process.on("unhandledRejection", (err) => console.error("Unhandled rejection:", err));

@@ -1,27 +1,30 @@
-.upload.drag { border-color: #7c83ff; background: #1a2036; }
-.upload .drop { flex: 1 1 14rem; cursor: pointer; display: grid; gap: .2rem; padding: .4rem .2rem; min-width: 0; }
-.upload .drop strong { font-weight: 600; word-break: break-all; }
-.upload .msg { flex-basis: 100%; margin: 0; color: #ff7b72; }
-.upload .progress { flex-basis: 100%; display: grid; gap: .5rem; color: #8b949e; font-size: .9rem; }
-.upload .bar { height: 4px; border-radius: 99px; background: #21262d; overflow: hidden; position: relative; }
-.upload .bar::after { content: ""; position: absolute; top: 0; bottom: 0; left: -35%; width: 35%; background: linear-gradient(90deg, #7c83ff, #35d0ba); border-radius: 99px; animation: slide 1.2s ease-in-out infinite; }
-@keyframes slide { 0% { left: -35%; } 100% { left: 100%; } }
-.upload .opts { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: center; color: #8b949e; font-size: .9rem; }
-.upload .opts label { display: flex; align-items: center; gap: .45rem; }
-.upload .opts select { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; padding: .35rem .6rem; }
-.upload .opts input { flex: 0 0 auto; width: auto; }
-.upload .recbar { flex-basis: 100%; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
-.upload button.rec { background: transparent; color: #e6edf3; border: 1px solid #30363d; }
-.upload button.rec.on { border-color: #ff7b72; color: #ff7b72; }
-.upload .dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: #ff7b72; margin-right: .5rem; animation: pulse 1s infinite; }
+.upload.drag { border-color: var(--accent); background: var(--paper-3); }
+.upload .drop { flex: 1 1 14rem; cursor: pointer; display: grid; gap: var(--space-1); padding: var(--space-2); min-width: 0; }
+.upload .drop strong { font-weight: 500; font-size: 16px; overflow-wrap: break-word; }
+.upload .msg { flex-basis: 100%; margin: 0; color: var(--bad); font-size: 14px; }
+.upload .progress { flex-basis: 100%; display: grid; gap: var(--space-2); color: var(--muted); font-size: 14px; }
+.upload .bar { height: 2px; border-radius: 99px; background: var(--rule); overflow: hidden; position: relative; }
+.upload .bar::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: var(--accent); border-radius: 99px; animation: slide 1.2s ease-in-out infinite; }
+@keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(285%); } }
+.upload .opts { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: center; color: var(--muted); font-size: 13px; padding-top: var(--space-2); border-top: var(--hair) solid var(--rule); }
+.upload .opts label { display: flex; align-items: center; gap: var(--space-2); }
+.upload .opts select { background: var(--paper-0); color: var(--ink); border: var(--hair) solid var(--rule-2); border-radius: var(--radius-control); padding: var(--space-1) var(--space-2); }
+.upload .opts input { flex: 0 0 auto; width: auto; accent-color: var(--accent); }
+.upload .recbar { flex-basis: 100%; display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.upload button.rec { background: transparent; color: var(--ink); border: var(--hair) solid var(--rule-2); }
+.upload button.rec:hover:not(:disabled) { background: var(--paper-3); }
+.upload button.rec.on { border-color: var(--bad); color: var(--bad); }
+.upload .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); margin-right: var(--space-2); animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: .3; } }
-.upload .hint { color: #6e7681; font-size: .82rem; }
-.upload .errbox { flex-basis: 100%; margin-top: .3rem; background: rgba(255, 123, 114, .08); border: 1px solid rgba(255, 123, 114, .4); border-radius: 12px; padding: .9rem 1rem; display: grid; gap: .35rem; animation: errin .25s ease; }
-.upload .errbox strong { color: #ff7b72; }
-.upload .errbox p { margin: 0; color: #c9d1d9; font-size: .9rem; line-height: 1.5; }
-.upload .errbox .wait { color: #f2b705; font-weight: 600; }
-.upload .err-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .35rem; }
-.upload .errbox button { border: 0; border-radius: 8px; padding: .5rem 1rem; font-weight: 700; cursor: pointer; background: #7c83ff; color: #0d1117; }
-.upload .errbox button.ghost { background: transparent; border: 1px solid #30363d; color: #e6edf3; }
-.upload .errbox button:disabled { opacity: .55; cursor: not-allowed; }
+.upload .hint { color: var(--muted); font-size: 13px; }
+.upload .errbox { flex-basis: 100%; margin-top: var(--space-1); background: var(--bad-soft); border: var(--hair) solid var(--bad); border-left: 2px solid var(--bad); border-radius: var(--radius-control); padding: var(--space-4); display: grid; gap: var(--space-2); animation: errin var(--dur-short) var(--ease-out); }
+.upload .errbox strong { color: var(--bad); font-weight: 600; }
+.upload .errbox p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.upload .errbox .wait { color: var(--warn); font-variant-numeric: tabular-nums; }
+.upload .err-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-1); }
+.upload .errbox button { border: var(--hair) solid var(--accent); border-radius: var(--radius-control); padding: var(--space-2) var(--space-4); font-weight: 600; font-size: 14px; cursor: pointer; background: var(--accent); color: var(--accent-ink); transition: background-color var(--dur-short) var(--ease-out); }
+.upload .errbox button:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.upload .errbox button.ghost { background: transparent; border-color: var(--rule-2); color: var(--ink); }
+.upload .errbox button.ghost:hover:not(:disabled) { background: var(--paper-3); border-color: var(--rule-2); }
+.upload .errbox button:disabled { background: var(--paper-3); color: var(--muted); border-color: var(--rule); }
 @keyframes errin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }

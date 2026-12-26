@@ -116,8 +116,8 @@ export default function LectureList({ items, loading, error, activeId, width, on
                       <span className="txt">
                         <span className="ttl">{n.title || n.filename}</span>
                         <span className="sub">
-                          {n.type === "audio" ? "Audio" : "PDF"} ·{" "}
-                          {new Date(n.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                          <span>{n.type === "audio" ? "Audio" : "PDF"}</span>
+                          <span>{new Date(n.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
                         </span>
                       </span>
                     </button>

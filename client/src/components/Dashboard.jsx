@@ -36,7 +36,8 @@ export default function Dashboard({ items, error, onOpen, onUpload }) {
             <button onClick={() => onOpen(n._id)}>
               <span className="r-title">{n.title || n.filename}</span>
               <span className="r-sub">
-                {n.type === "audio" ? "Audio" : "PDF"} · {new Date(n.createdAt).toLocaleDateString()}
+                <span>{n.type === "audio" ? "Audio" : "PDF"}</span>
+                <span>{new Date(n.createdAt).toLocaleDateString()}</span>
               </span>
             </button>
           </li>

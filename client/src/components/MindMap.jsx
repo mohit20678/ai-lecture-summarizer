@@ -19,7 +19,7 @@ function wrap(text, max) {
   return lines;
 }
 
-const COLORS = ["#7c83ff", "#35d0ba", "#f2b705", "#ef6f91"];
+const COLORS = ["var(--branch-1)", "var(--branch-2)", "var(--branch-3)", "var(--branch-4)"];
 
 export default function MindMap({ note }) {
   const [view, setView] = useState("root"); // "root" | "branches" | "details"
@@ -175,12 +175,13 @@ export default function MindMap({ note }) {
         <>
           <div
             className="details-backdrop"
-            onClick={() => {
+            onClick={(e) => {
+              if (e.target !== e.currentTarget) return;
               setView("branches");
               setSelectedBranch(null);
             }}
           />
-          <div className="details-panel" onClick={(e) => e.stopPropagation()}>
+          <div className="details-panel">
             <button
               className="back-btn"
               onClick={() => {

@@ -1,7 +1,7 @@
 # Hosting on Vercel — Step by Step
 
 ## What was prepared in the code
-- `vercel.json` — builds the React site as static files and runs the Express API as a serverless function at `/api/*`
+- `vercel.json` — builds the React site (`client/dist`) served at `/` and runs the Express API as a serverless function at `/api/*`
 - `api/index.js` — Vercel entry that reuses `server/app.js`
 - `server/app.js` — Express app separated from `server/index.js` (local `app.listen` no longer runs on Vercel)
 - `server/middleware/db.js` — cached MongoDB connection awaited per request
